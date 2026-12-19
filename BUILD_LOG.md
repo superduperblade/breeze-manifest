@@ -211,3 +211,8 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   `REQUEST_INSTALL_PACKAGES` via app-op for installed installer apps (launcher will be privileged, whitelist
   `MANAGE_APP_OPS_MODES` if using AppOps directly). Also ensure the package installer flow is reachable from the
   launcher and storage/Downloads access works for sideloaded APKs.
+- **Sideloading toggle in setup wizard and Settings (user clarification):** enabling non-Google-Play APK installs
+  ("unknown sources"/sideloading) must be configurable during first-boot setup (e.g. a toggle on the Security /
+  Apps step, included in confirmation) and changeable later in launcher Settings. The setup choice persists and
+  should be applied to the privileged installer flow (and/or AppOps per installer app), so users can enable or
+  disable sideloading from either UI.
