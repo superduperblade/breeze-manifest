@@ -228,3 +228,20 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   "Non-Play APK installs: On/Off" toggle (`sideloading_enabled`, default on) plus an "Open unknown-sources
   settings" button that launches `Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`. Enforcement via the future
   privileged installer/AppOps and the first-boot setup wizard toggle is still pending (Phase 6/11).
+- **Phase 5 (first-boot setup wizard, implemented in launcher, compile-verified only / untested):**
+  `breeze-launcher` commit adds `ui/setup/SetupWizardScreen.kt`, `TvOnScreenKeyboard.kt`,
+  `SetupNetworkSteps.kt` and setup fields in `ProfileStore`/`LauncherViewModel`.
+  - Shown on first boot while `setup_completed=false`; global **Skip setup** marks `setup_completed=true`,
+    `setup_skipped=true` and opens home; per-step **Skip this step** on every optional step; **Finish setup**
+    only on review/confirm screen. Reopen via Settings -> "Revisit setup wizard"; Back returns to previous step
+    or home. `setup_completed` persisted in `breeze_profiles` SharedPreferences; never shown automatically again.
+  - Steps: Language/region + time zone (LocaleManager app locale + AlarmManager.setTimeZone attempted/privileged
+    later); Wi-Fi scan/connect (`WifiManager` scan + on-screen keyboard password, `addNetwork` with
+    `WifiNetworkSuggestion` fallback); Bluetooth discovery and pairing (`startDiscovery`, `createBond`,
+    auto-pair HID candidate when no non-virtual input device is present); Display (enumerates
+    `Display.supportedModes`, 1080p default + overscan scaling 100/95/90% saved); Audio (enumerates
+    `AudioManager.GET_DEVICES_OUTPUTS`, preference saved); Apps (non-Play APK installs toggle + Wholphin/Jellyfin
+    auto-update toggles); Jellyfin optional login via on-screen keyboard; viewer profile rename; review/confirm.
+  - Manifest adds Wi-Fi/Bluetooth/location/time-zone/network permissions for the wizard; privileged default
+    permissions and actual display/audio/Wi-Fi apply are still to be wired in Phase 6/11.
+  - `./gradlew assembleDebug` BUILD SUCCESSFUL (warnings only: deprecated Wi-Fi APIs, runCatching unused values).
