@@ -147,3 +147,32 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   `compileSdk = 37` + `compileSdkMinor = 2` (because latest AndroidX requires API 37.1+), `minSdk/targetSdk = 36`.
   SDK now includes `platforms;android-37.2` and `build-tools;37.0.0`. `./gradlew assembleDebug` succeeds
   (APK 34 MB). Implemented, untested.
+- **Wholphin package verified:** release `v1.1.2` asset `Wholphin-arm64-v8a.apk` (sha256
+  `5c1cec6cae94614fb7e561017bfb73adc8c621390ea31492893bb6307cff7144`) has package
+  `com.github.damontecres.wholphin` (versionCode 63, versionName `1.1.2-0-gc530f5c5`, min/target SDK from
+  badging: target 37). It exposes `LEANBACK_LAUNCHER` and a `wholphin://` VIEW/SEARCH/PLAYBACK deep-link activity.
+- **Official Jellyfin app included too (user decision):** preinstall the official Android TV Jellyfin app alongside
+  Wholphin. Verified from release `jellyfin/jellyfin-androidtv` `v0.20.2`: asset
+  `jellyfin-androidtv-v0.20.2-release.apk` (sha256
+  `c7e2c84f916a43d8403b117d64cfd289d0fac16fa86233e9aa06acdf90ac9701`), package `org.jellyfin.androidtv`,
+  versionCode 200299, versionName 0.20.2, minSdk 23, targetSdk 36, launchable activity
+  `org.jellyfin.androidtv.ui.startup.StartupActivity`, native code includes arm64-v8a.
+- **App auto-update option (user decision):** launcher Settings has persisted toggles for auto-updating both
+  Wholphin and Jellyfin (default on). The future updater engine will poll GitHub Releases for
+  `damontecres/Wholphin` (pick `Wholphin-arm64-v8a.apk`) and `jellyfin/jellyfin-androidtv` (pick
+  `jellyfin-androidtv-v*-release.apk`), verify/install with the privileged system app. Launcher data layer and
+  Settings UI toggles are implemented; updater engine is pending (Phase 11/12).
+- **Launcher Phase 5 progress (implemented, untested):** `breeze-launcher` now has a Compose for TV home screen
+  (hero backdrop, Continue Watching + Latest Additions from Jellyfin API, progress bars, dynamic Apps row),
+  D-pad focus, Jellyfin login/token storage (AES-GCM key in Android Keystore), named local + Jellyfin profiles,
+  Glass Dark / Airy Light themes, Settings overlay with profile/Jellyfin/theme/auto-update controls. Builds
+  (`assembleDebug`) successfully. Commands: `./gradlew assembleDebug --no-daemon` (ANDROID_HOME=/mnt/aosp/android-sdk).
+- **First-boot Breeze Setup Wizard (user requirement, implement in a later phase):** before entering the main
+  launcher on first boot, show a TV-friendly setup wizard navigable entirely with Bluetooth remote / D-pad /
+  HDMI-CEC (OK/Back, large text, clear focus, no mouse or physical keyboard). Steps: language/region/time zone;
+  Wi-Fi scan + connect with on-screen keyboard; Bluetooth scan + pair (remotes, keyboards, headphones,
+  controllers) — must support pairing a Bluetooth HID remote when no input device is paired yet, with automatic
+  nearby-device discovery; Display (resolution, refresh rate, scaling, default 1080p); Audio output selection;
+  optional Jellyfin server/account; initial user profile; Skip for optional steps; persistent config; confirmation
+  screen before finish; launch Breeze launcher automatically; never show wizard again after successful completion
+  but individual settings revisit-able later. Replaces Android's TvProvision/setup wizard.
