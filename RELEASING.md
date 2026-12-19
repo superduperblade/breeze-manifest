@@ -10,11 +10,15 @@ A full set of 11 release key pairs was generated on 2026-12-19 with AOSP
 
 Each pair is `<name>.pk8` + `<name>.x509.pem`. Only the public `.x509.pem` files may
 be shared; the `.pk8` private keys and the OTA signing key must never enter git.
-On the build VM the source tree sees them via the gitignored symlink
-`/mnt/aosp/lineage/breeze-keys -> /mnt/aosp/breeze-keys`; `device/brcm/rpi5/lineage_rpi5_tv.mk`
-sets `PRODUCT_DEFAULT_DEV_CERTIFICATE := breeze-keys/releasekey` when the symlink is present,
-so all platform-signed system apps (including the privileged `BreezeLauncher`) and the
-OTA bundle use Breeze release keys instead of AOSP test keys.
+On the build VM the source tree sees them via gitignored symlinks
+`/mnt/aosp/lineage/vendor/lineage-priv/keys -> /mnt/aosp/breeze-keys` (and
+`/mnt/aosp/lineage/breeze-keys` for fallback); `device/brcm/rpi5/breeze/build_prebuilts.sh`
+creates both links automatically when `/mnt/aosp/breeze-keys/releasekey.x509.pem` exists.
+`device/brcm/rpi5/lineage_rpi5_tv.mk` sets
+`PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/releasekey`, which LineageOS
+maps to `release-keys` build tags/fingerprint. All platform-signed system apps (including
+the privileged `BreezeLauncher`) and the OTA bundle therefore use Breeze release keys
+instead of AOSP test keys.
 
 Outside-VM backup (verified, mode 700, keep offline/secure, do not attach to tickets):
 
@@ -24,6 +28,8 @@ Restore on a clean VM:
 
     mkdir -p /mnt/aosp/breeze-keys && chmod 700 /mnt/aosp/breeze-keys
     # copy the backed-up *.pk8 / *.x509.pem here
+    mkdir -p /mnt/aosp/lineage/vendor/lineage-priv
+    ln -sfn /mnt/aosp/breeze-keys /mnt/aosp/lineage/vendor/lineage-priv/keys
     ln -sfn /mnt/aosp/breeze-keys /mnt/aosp/lineage/breeze-keys
 
 ## Reproducing the final `user` build
@@ -73,7 +79,9 @@ implemented on this non-A/B, recovery-less Pi 5 target.
 
 - [ ] `build.status` shows `EXIT 0` on a `user` build with release keys present.
 - [ ] `boot.img`, `system.img`, `vendor.img` exist and sizes fit partition limits.
-- [ ] `make_ota.sh` output verifies: `openssl dgst -sha256 -verify releasekey.x509.pem -signature SHA256SUMS.sig SHA256SUMS`.
+- [ ] `make_ota.sh` output verifies: extract `SHA256SUMS`, `SHA256SUMS.sig`, `releasekey.x509.pem` and run
+      `openssl x509 -in releasekey.x509.pem -pubkey -noout | openssl dgst -sha256 -verify /dev/stdin -signature SHA256SUMS.sig SHA256SUMS`
+      (OpenSSL 4 requires the extracted public key form), then `sha256sum -c breeze-ota-*.zip.sha256`.
 - [ ] Commit/tag source repos (tags are lightweight/annotated on git; keys and gitignored
       binaries remain out of git) and upload OTA bundle + sha256 to Releases.
 - [ ] Keys backed up outside VM and git; test restore instructions on paper.

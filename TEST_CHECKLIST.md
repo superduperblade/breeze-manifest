@@ -3,8 +3,21 @@
 Testing is deferred until a Pi 5 is available; no flashing/booting/emulator tests were run
 from the build VM. Until then every feature is "implemented, untested".
 
-## Static / build-time checks (VM)
-- [ ] `build.status` ends `EXIT 0` for `lineage_rpi5_tv-bp4a-user` with release keys.
+## Final build verification on VM (2026-12-19, `lineage_rpi5_tv-bp4a-user`, release keys)
+- [x] `build.status`: START 2026-12-19T17:39:00Z, EXIT 0 2026-12-19T17:42:02Z; final successful build driver `breeze-manifest/build.sh` (2m55s incremental after earlier full compile).
+- [x] Fingerprint/tags: `Raspberry/lineage_rpi5_tv/rpi5:16/BP4A.251205.006/eng.superd:user/release-keys`; `ro.build.type=user`, `ro.build.tags=release-keys`.
+- [x] Images: boot.img 128M (FAT32 verified with mdir: cmdline.txt, ramdisk.img, Image 51,878,400 B, 7 dtbs, overlays/), system.img 3.0G (2.0G filesystem tree), vendor.img 384M.
+- [x] BreezeLauncher `/system/priv-app/BreezeLauncher/BreezeLauncher.apk` (35,752,728 B), package `org.breeze.launcher`, platform cert SHA-256 equals `/mnt/aosp/breeze-keys/platform.x509.pem`; permissions include INSTALL_PACKAGES, INJECT_EVENTS, MANAGE_APP_OPS_MODES, BLUETOOTH_SCAN/CONNECT, NEARBY_WIFI_DEVICES, SET_TIME_ZONE, WRITE_SECURE_SETTINGS, ACCESS_LOCAL_NETWORK.
+- [x] Whitelist/default-permission XMLs installed in `/system/etc/permissions` and `/system/etc/default-permissions`.
+- [x] Wholphin 1.1.2 (`com.github.damontecres.wholphin` vc63) and Jellyfin 0.20.2 (`org.jellyfin.androidtv` vc200299) under `/system/app/Wholphin|Jellyfin`; Play Store (`com.android.vending` 49.2.23) and GMS 25.50.34 under `/system/product/priv-app/GappsTubesky|GappsGmsCore`, PRESIGNED.
+- [x] SetupWraithPrebuilt, TvProvision, TvSampleLeanbackLauncher and inert LineageGoogleSetupWraith* overlays absent from installed-files/product_packages and system tree; no `tungsten.setupwraith` refs in permissions/sysconfig; `gapps.rc`, GApps permission/default-permission XMLs present.
+- [x] RROs installed: `/vendor/overlay/BreezeSystemUiOverlay.apk`, `BreezeTvSettingsOverlay.apk`, `BreezeAtvGappsOverlay.apk`.
+- [x] `/system/product/media/bootanimation.zip` 4,118,775 B; desc `1280 720 30`, part0 fade-in + part1 loop.
+- [x] Signed OTA bundle `breeze-ota-Raspberry_lineage_rpi5_tv_rpi5_16_BP4A.251205.006_eng.superd_user_release-keys_.zip` (3.6G) in `/mnt/aosp/releases/`; `.sha256` OK; SHA256SUMS.sig `Verified OK` with releasekey.x509.pem; ZIP has whole-file SignApk signature (`signed by SignApk`, otacert) and contains boot/system/vendor images, ota-info.txt, scripts.
+- [x] Repo audit: no `.pk8`, keystore, `.apk`, `bootanimation.zip`, `out/` tracked in any Breeze git repo; keys backed up outside VM `/home/soul/breeze-backups/breeze-keys-2026-12-19` (22 files).
+
+## Hardware / runtime checks on a Pi 5 (deferred; no hardware/emulator flashing on build VM)
+- [ ] `build.status` ends `EXIT 0` for `lineage_rpi5_tv-bp4a-user` with release keys (done on VM).
 - [ ] `out/target/product/rpi5/{boot.img,system.img,vendor.img}` exist; boot.img is FAT32
       (check `mdir /mnt/aosp/lineage/out/host/linux-x86/bin/mtools` or mount loop) with
       `cmdline.txt`, `ramdisk.img`, `Image`, dtbs, `overlays/`.

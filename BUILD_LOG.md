@@ -307,3 +307,31 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   (final `user` build driver with prebuild staging and build.log/status), `RELEASING.md` and
   `TEST_CHECKLIST.md` (Phase 13). OS OTA distribution is via project GitHub Releases (no repo URL
   invented); in-OS full OTA installer is not implemented on this non-A/B recovery-less target.
+- **FINAL BUILD RESULT (Phase 12/13, 2026-12-19):** `breeze-manifest/build.sh` (`lineage_rpi5_tv-bp4a-user`)
+  completed successfully: `build.status` `START 2026-12-19T17:39:00Z` / `EXIT 0 2026-12-19T17:42:02Z`
+  (final incremental run 2m55s; first full user compile reached 89% then fixed prebuilt-App issues and
+  finished in 25m05s before release-key path/overlay cleanup). Final fingerprint
+  `Raspberry/lineage_rpi5_tv/rpi5:16/BP4A.251205.006/eng.superd:user/release-keys`, `ro.build.type=user`,
+  `ro.build.tags=release-keys`; images `boot.img` 128M, `system.img` 3.0G (2.0G tree), `vendor.img` 384M.
+  Release signing verified: `BreezeLauncher` and `framework-res` certificate SHA-256 match
+  `/mnt/aosp/breeze-keys/platform.x509.pem`; keys restored via gitignored symlinks
+  `vendor/lineage-priv/keys` and `breeze-keys` (created by `build_prebuilts.sh`). Final build fixed these
+  issues (commits in `device_breeze_rpi5`): RRO modules need manifests at module roots (split
+  `packages/apps/BreezeSystemUi` into per-overlay dirs with Android.bp/manifest/colors), prebuilt APKs cannot
+  use PRODUCT_COPY_FILES (moved 13 GApps APKs to `android_app_import`, copy only XML/rc, recreated
+  MindTheGapps ATVOverlay as source `BreezeAtvGappsOverlay` RRO), Soong uses `presigned: true` +
+  `preprocessed: true` (not certificate PRESIGNED), optional uses-library visibility/dexopt blocked
+  (set `PRODUCT_BROKEN_VERIFY_USES_LIBRARIES := true`), GApps dexpreopt hard verifier failure (disabled
+  `dex_preopt` for presigned third-party APKs), `release-keys` tag requires Lineage `vendor/lineage-priv/`
+  prefix, and inert `LineageGoogleSetupWraith*` overlays were stripped by patching
+  `device/lineage/atv/lineage_atv.mk` in `build_prebuilts.sh`.
+  Static checks recorded in `TEST_CHECKLIST.md`: Wholphin 1.1.2 / Jellyfin 0.20.2 PRESIGNED system apps;
+  Play Store `com.android.vending` and GMS 25.50.34 in product priv-app; SetupWraithPrebuilt / TvProvision /
+  TvSampleLeanbackLauncher / inert SetupWraith overlays absent; GApps rc/permission/default-permission XMLs
+  present; 3 Breeze RROs in `/vendor/overlay`; bootanimation 4.1MB 1280x720; launcher permissions/whitelist
+  installed. Signed OTA bundle produced with `make_ota.sh`:
+  `/mnt/aosp/releases/breeze-ota-Raspberry_lineage_rpi5_tv_rpi5_16_BP4A.251205.006_eng.superd_user_release-keys_.zip`
+  (3.6G, `.sha256` OK, `SHA256SUMS.sig` Verified OK via OpenSSL 4 pubkey extraction, ZIP whole-file
+  `signed by SignApk` + otacert). Hardware/booting/UI tests remain deferred until a Pi 5 is available.
+  Incident noted: `breeze-system-ui` local repo was accidentally removed/recreated during the final-build
+  overlay fix; its history was reinitialized with the Phase 10 + Phase 11 commits (no content lost).
