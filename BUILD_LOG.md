@@ -123,3 +123,17 @@ repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs 
 repo manifest -o /tmp/merged-manifest.xml
 tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -c --no-clone-bundle -j8 | tee sync.log
 ```
+
+---
+
+## Cross-phase decisions (live)
+
+- **OTA distribution (Phase 12):** signed OTA zips will be published as assets in the **Releases** section of the
+  designated GitHub repository, and the in-ROM Updater will fetch the latest release via the GitHub Releases API.
+  The release repo/endpoint will be a build-time config value; signing keys remain outside git.
+- **Phase 4 prep (done while Phase 3 build is running):** initialized local git repos under `/mnt/aosp/breeze/`
+  (`breeze-manifest`, `device_breeze_rpi5` fork with `upstream` remote + branch `breeze`, `breeze-launcher`,
+  `breeze-system-ui`, `breeze-remote-service`, `breeze-bootanimation`). Backup copy created outside VM at
+  `/home/soul/breeze-backups/2026-12-19/breeze-repos.tar.gz` (local workstation path).
+- **Coding style notes:** no hosted git remote for push; `device_breeze_rpi5.upstream` exists only to pull fixes.
+  OTA update retrieval via GitHub Releases per user decision.
