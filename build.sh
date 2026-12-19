@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reproducible Breeze OS image build driver. Run on the VM after repo sync and staging.
-set -euo pipefail
+set -eo pipefail
 AOSP_DIR="${BREEZE_AOSP_DIR:-/mnt/aosp/lineage}"
 VARIANT="${BREEZE_BUILD_VARIANT:-user}"
 JOBS="${BREEZE_BUILD_JOBS:-$(nproc)}"
