@@ -181,3 +181,15 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   wizard again; settings remain editable later), while Wi-Fi / Jellyfin / profile can be configured later in
   Settings. Note this relies on at least one working input path (HDMI-CEC TV remote, USB keyboard/gamepad, or a
   Bluetooth device) to navigate the Skip button.
+- **Auto-update engine (implemented, untested):** launcher now checks GitHub Releases on startup (throttled 6 h
+  when toggles enabled) and via Settings -> Check now. It selects `Wholphin-arm64-v8a.apk` from
+  `damontecres/Wholphin` and `jellyfin-androidtv-v*-release.apk` from `jellyfin/jellyfin-androidtv`, verifies the
+  GitHub asset `sha256:` digest, checks the archive package name/versionCode, and installs through
+  `PackageInstaller` with `USER_ACTION_NOT_REQUIRED`. Silent installs depend on the launcher being a privileged
+  system app granted `android.permission.INSTALL_PACKAGES` (privapp-permissions whitelist in Phase 6). Without it
+  the session reports failure and retries later. Declared `INSTALL_PACKAGES` and `REQUEST_INSTALL_PACKAGES` in the
+  launcher manifest.
+- **Wholphin deep links verified:** v1.1.2 `IntentService` accepts action
+  `com.github.damontecres.wholphin.PLAYBACK` with data `wholphin://play?itemId=<uuid>&position=<ms>` (query
+  parameters) and manifest declares scheme `wholphin`. Launcher media cards now send this intent (verified source,
+  compiled; untested on device) with fallback to normal Wholphin launch.
