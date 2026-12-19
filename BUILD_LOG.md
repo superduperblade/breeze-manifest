@@ -224,3 +224,7 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   and added explicit `$(HOST_MTOOLS)` prerequisite. `make bootimage` then succeeded: 128 MiB FAT32 `boot.img`
   with `cmdline.txt` (118 bytes), `ramdisk.img` (1.5 MiB), `Image` (51.9 MB), 7 dtbs and `overlays/`; verified with
   `mdir`. Full `run_build.sh` restarted in tmux `breeze-build` to finish `systemimage`/`vendorimage`.
+- **Sideloading setting UI added to launcher (implemented, untested):** Settings now has a persisted
+  "Non-Play APK installs: On/Off" toggle (`sideloading_enabled`, default on) plus an "Open unknown-sources
+  settings" button that launches `Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`. Enforcement via the future
+  privileged installer/AppOps and the first-boot setup wizard toggle is still pending (Phase 6/11).
