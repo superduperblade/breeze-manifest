@@ -245,3 +245,24 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   - Manifest adds Wi-Fi/Bluetooth/location/time-zone/network permissions for the wizard; privileged default
     permissions and actual display/audio/Wi-Fi apply are still to be wired in Phase 6/11.
   - `./gradlew assembleDebug` BUILD SUCCESSFUL (warnings only: deprecated Wi-Fi APIs, runCatching unused values).
+- **Phase 6 (privileged launcher + default HOME, implemented / untested):** `device_breeze_rpi5` commit adds
+  `Android.bp` modules `BreezeLauncher` (`android_app_import`, `privileged: true`, `certificate: "platform"`,
+  prebuilt staged by `breeze/build_prebuilts.sh` from `./gradlew assembleDebug`, binary gitignored),
+  `breeze_privapp_permissions` and `breeze_default_permissions` (`prebuilt_etc` under system/etc/permissions
+  and system/etc/default-permissions). `lineage_rpi5_tv.mk` now ships `BreezeLauncher`, drops `TvProvision` and
+  `TvSampleLeanbackLauncher`; launcher manifest HOME filter has priority 100 (TvSettings FallbackHome is
+  -1000) so RoleManager/PackageManager chooses Breeze as the unique default HOME. Privapp whitelist:
+  `INSTALL_PACKAGES`, `WRITE_SECURE_SETTINGS`, `SET_TIME_ZONE`, `BLUETOOTH_PRIVILEGED` (pure signature
+  permissions `NETWORK_SETTINGS`, `MANAGE_APP_OPS_MODES`, `INJECT_EVENTS` come from platform signing).
+  Default permissions pre-grant `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES`,
+  `ACCESS_FINE_LOCATION`, `ACCESS_LOCAL_NETWORK`. Launcher `completeSetup`/`skipSetup` set
+  `device_provisioned`, `user_setup_complete`, `tv_user_setup_complete`; `setSideloadingEnabled` applies
+  AppOps `android:request_install_packages` via platform API reflection to all apps requesting
+  `REQUEST_INSTALL_PACKAGES`, and `BluetoothSetupStep` tries direct `BluetoothAdapter.enable()` before the
+  enable intent. Build not rerun per user instruction (final build only).
+- **Phase 8 (phone web remote, implemented / untested):** launcher commit adds
+  `remote/BreezeWebRemoteServer.kt`: `ServerSocket` HTTP server on `0.0.0.0:8088` (no external deps) serving
+  phone remote HTML/JS and endpoints `/key?code=`, `/app?name=wholphin|jellyfin`, `/status`. Injects key events
+  via reflection to `InputManager.injectInputEvent` (platform-signed `INJECT_EVENTS`); Settings > Phone web
+  remote shows URL and Restart. `breeze-remote-service` README documents implementation. Device default
+  permissions add `ACCESS_LOCAL_NETWORK`; whitelist trimmed to privileged permissions.
