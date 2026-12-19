@@ -266,3 +266,44 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   via reflection to `InputManager.injectInputEvent` (platform-signed `INJECT_EVENTS`); Settings > Phone web
   remote shows URL and Restart. `breeze-remote-service` README documents implementation. Device default
   permissions add `ACCESS_LOCAL_NETWORK`; whitelist trimmed to privileged permissions.
+- **Phase 7 (CEC / 24p / fast boot / idle, implemented / untested):** device commit sets CEC
+  send-standby defaults on in `AndroidTvRpiOverlay` (CEC HAL + cec0 vendor props already
+  present), product properties `ro.surface_flinger.enable_frame_rate_override=true`,
+  `ro.surface_flinger.use_content_detection_for_refresh_rate=true`,
+  `ro.surface_flinger.refresh_rate_switching=true` for 24p cadence where HDMI EDID supports it,
+  `ro.setupwizard.mode=DISABLED`, `pm.dexopt.first-boot=verify` for fast boot. Launcher commit
+  adds `AmbientIdleScreen`/`IdleTracker` (5 minute drifting clock/date idle screen, any key wakes
+  without activating the UI behind it, persisted Settings toggle, default on) and MainActivity
+  key interception.
+- **Phase 9 (boot animation, implemented / untested):** `breeze-bootanimation` commit adds
+  ImageMagick/DejaVu generator `generate_bootanimation.py`, README, gitignore; generated
+  `bootanimation.zip` is 1280x720 30fps stored ZIP: part0 fade-in BREEZE OS wordmark, part1
+  looping breathing blue glow + progress dot; typographic default logo (no external logo was
+  supplied; can be swapped by editing the generator). `BoardConfig.mk` sets
+  `TARGET_BOOTANIMATION := device/breeze/bootanimation/bootanimation.zip` (Lineage hook replaces
+  ATV/Lineage bootanimation, product/media); `build_prebuilts.sh` regenerates it when missing.
+- **Phase 10 (SystemUI/Settings restyle, implemented / untested):** `breeze-system-ui` commit
+  adds RRO modules `BreezeSystemUiOverlay` (target `com.android.systemui`) and
+  `BreezeTvSettingsOverlay` (target `com.android.tv.settings`) with glass-dark + sky-blue palette
+  resources that exist in the stock targets. Product ships both overlays; SettingsProvider TV
+  default device name is `Breeze OS`. TV overlay cleaned of nonexistent resource names.
+- **Phase 11 (preinstall Wholphin/Jellyfin/Google Play + sideload installer, implemented / untested):**
+  device commit adds `fetch_prebuilts.sh` (curl + sha256 verification for Wholphin v1.1.2
+  arm64-v8a APK, Jellyfin TV v0.20.2 APK, MindTheGapps 16.0.0 arm64 ATV minimal zip),
+  `stage_gapps.py` (remaps to product/system_ext/system staging, drops SetupWraithPrebuilt,
+  strips its default-permissions/privapp/sysconfig refs, drops META-INF/addon.d/toybox/build.prop),
+  gitignored `breeze/prebuilt/` and `breeze/gapps-prebuilt/`. `Android.bp` imports Wholphin and
+  Jellyfin (`certificate: "PRESIGNED"`, non-privileged); product mk adds both and copies staged
+  GApps via `find-copy-subdir-files` into system/product, system/system_ext and system. Launcher
+  commit adds Settings > Install APK file (OpenDocument picker + PackageInstaller silent session
+  with status broadcast latch, gated by sideloading toggle, refuses launcher overwrite).
+- **Phase 12 (release keys/user build/signed OTA/RELEASING.md, setup complete; final user build
+  not yet run):** generated 11 RSA-2048 release key pairs with AOSP `development/tools/make_key`
+  into `/mnt/aosp/breeze-keys` (outside git; `.pk8` mode 600), symlinked as `breeze-keys` in the
+  AOSP root; `PRODUCT_DEFAULT_DEV_CERTIFICATE := breeze-keys/releasekey` when present; keys backed
+  up outside VM at `/home/soul/breeze-backups/breeze-keys-2026-12-19/`. Added
+  `device/brcm/rpi5/breeze/make_ota.sh` (signed update bundle: images + SHA256SUMS + openssl
+  `SHA256SUMS.sig` + whole-file `signapk.jar -w` releasekey signature), `breeze-manifest/build.sh`
+  (final `user` build driver with prebuild staging and build.log/status), `RELEASING.md` and
+  `TEST_CHECKLIST.md` (Phase 13). OS OTA distribution is via project GitHub Releases (no repo URL
+  invented); in-OS full OTA installer is not implemented on this non-A/B recovery-less target.
