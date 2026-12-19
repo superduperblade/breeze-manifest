@@ -137,3 +137,13 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   `/home/soul/breeze-backups/2026-12-19/breeze-repos.tar.gz` (local workstation path).
 - **Coding style notes:** no hosted git remote for push; `device_breeze_rpi5.upstream` exists only to pull fixes.
   OTA update retrieval via GitHub Releases per user decision.
+- **Media client (user decision):** use **Wholphin** (https://github.com/damontecres/Wholphin, GPL-2.0,
+  package `com.damontecres.wholphin` to be verified from the APK) as the default Jellyfin client instead of the
+  official Jellyfin app. Latest release observed 2026-11-20: `v1.1.2`; the arm64-v8a asset is
+  `Wholphin-arm64-v8a.apk` (46.7 MB). Note upstream warning: `v1.1.x` is the last series supporting Jellyfin
+  10.10/10.11; `v1.2.0` will require Jellyfin 12+. Launcher media actions will open Wholphin.
+- **Launcher scaffold (Phase 5 start, done while Phase 3 build runs):** `breeze-launcher` now builds a debug
+  Compose for TV app with AGP 9.5.3 (built-in Kotlin), Gradle 9.9.4, Compose BOM 2026.12.00, tv-material 1.1.0;
+  `compileSdk = 37` + `compileSdkMinor = 2` (because latest AndroidX requires API 37.1+), `minSdk/targetSdk = 36`.
+  SDK now includes `platforms;android-37.2` and `build-tools;37.0.0`. `./gradlew assembleDebug` succeeds
+  (APK 34 MB). Implemented, untested.
