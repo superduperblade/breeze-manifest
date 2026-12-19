@@ -176,3 +176,8 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   optional Jellyfin server/account; initial user profile; Skip for optional steps; persistent config; confirmation
   screen before finish; launch Breeze launcher automatically; never show wizard again after successful completion
   but individual settings revisit-able later. Replaces Android's TvProvision/setup wizard.
+- **Setup wizard can be skipped (user clarification):** the first-boot setup screen also offers a global Skip setup
+  action that bypasses the wizard and opens the launcher. Skipping should mark onboarding as done (do not show the
+  wizard again; settings remain editable later), while Wi-Fi / Jellyfin / profile can be configured later in
+  Settings. Note this relies on at least one working input path (HDMI-CEC TV remote, USB keyboard/gamepad, or a
+  Bluetooth device) to navigate the Skip button.
