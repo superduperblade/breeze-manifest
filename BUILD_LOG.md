@@ -216,3 +216,11 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   Apps step, included in confirmation) and changeable later in launcher Settings. The setup choice persists and
   should be applied to the privileged installer flow (and/or AppOps per installer app), so users can enable or
   disable sideloading from either UI.
+- **Baseline build fix (Phase 3, build-system compatibility):** first full build reached 97% (151,587/155,018
+  ninja targets) then failed building `boot.img`: `Disallowed PATH tool "mkfs.fat" used` (Soong path_interposer
+  blocks host PATH tools not built in-tree). Patched `device/brcm/rpi5/mkbootimg.mk` to use in-tree mtools
+  (`$(HOST_OUT_EXECUTABLES)/mtools` as `mformat` via `bash -c 'exec -a mformat ...'`, plus `mcopy`/`mmd`
+  symlinks) instead of host `mkfs.fat`; also replaced parse-time `$(shell mcopy ...)` with proper recipe loops
+  and added explicit `$(HOST_MTOOLS)` prerequisite. `make bootimage` then succeeded: 128 MiB FAT32 `boot.img`
+  with `cmdline.txt` (118 bytes), `ramdisk.img` (1.5 MiB), `Image` (51.9 MB), 7 dtbs and `overlays/`; verified with
+  `mdir`. Full `run_build.sh` restarted in tmux `breeze-build` to finish `systemimage`/`vendorimage`.
