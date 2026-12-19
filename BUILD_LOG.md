@@ -193,3 +193,21 @@ tmux new-session -d -s breeze-sync /mnt/aosp/lineage/run_sync.sh   # repo sync -
   `com.github.damontecres.wholphin.PLAYBACK` with data `wholphin://play?itemId=<uuid>&position=<ms>` (query
   parameters) and manifest declares scheme `wholphin`. Launcher media cards now send this intent (verified source,
   compiled; untested on device) with fallback to normal Wholphin launch.
+- **Google Play preinstalled (user requirement):** use **MindTheGapps 16.0.0 arm64 ATV** add-on. Verified
+  GitHub project `MindTheGapps/16.0.0-arm64-ATV`, release `MindTheGapps-16.0.0-arm64-ATV-20261128_211955`
+  (2026-11-28). Downloaded and verified `MindTheGapps-16.0.0-arm64-ATV-minimal-20261128_212128.zip`
+  (230,028,738 bytes; sha256 `fb5f1420127f7bfa21db6840414c24d93b9f52a97a2893cbe23a7fe9ea8e5ec1`, matches GitHub asset digest).
+  Zip listing/badging confirmed it contains `Tubesky.apk` = **Google Play Store** package `com.android.vending`
+  (versionName 49.2.23-31, launchable `com.google.android.finsky.tvmainactivity.TvMainActivity`, label
+  "Play Store"), `PrebuiltGmsCorePano.apk` = GMS `com.google.android.gms` (25.50.34), GoogleServicesFramework,
+  and also `SetupWraithPrebuilt.apk` (Google TV setup wraith — must be disabled/removed or bypassed so the Breeze
+  setup wizard runs), Katniss, AtvRemoteService, etc. Full variant also exists (240,557,677 bytes,
+  sha256 `a71da728...`) with extra Google apps; minimal is sufficient for Play Store + GMS. Plan: integrate as
+  preinstalled product packages in Phase 11 (or flashable add-on); ensure Play Store is not broken by removed
+  TvProvision/SetupWraith; Google Play apps update themselves via Play Store.
+- **Sideloading / unknown sources (user requirement):** non-Google-Play APKs should be installable, or easily
+  enabled from Settings. Plan for Phase 11 / launcher Settings: a TV-friendly "Unknown app installs" section
+  that opens the system unknown-sources screen (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`) and/or toggles
+  `REQUEST_INSTALL_PACKAGES` via app-op for installed installer apps (launcher will be privileged, whitelist
+  `MANAGE_APP_OPS_MODES` if using AppOps directly). Also ensure the package installer flow is reachable from the
+  launcher and storage/Downloads access works for sideloaded APKs.
