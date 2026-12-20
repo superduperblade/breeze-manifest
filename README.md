@@ -6,7 +6,10 @@ The launcher/setup wizard is a Jetpack Compose for TV app; SystemUI/TvSettings a
 by static RROs; Wholphin, the official Jellyfin TV app and Google Play (MindTheGapps minimal,
 SetupWraith removed) are preinstalled.
 
-## Repositories (plain local git under /mnt/aosp/breeze)
+## Repositories
+
+GitHub: https://github.com/superduperblade (repos: `breeze-manifest`, `device_breeze_rpi5`, `breeze-launcher`, `breeze-system-ui`, `breeze-remote-service`, `breeze-bootanimation`).
+Local mirrors on the build VM: `/mnt/aosp/breeze`. Signed OTA release assets: https://github.com/superduperblade/breeze-manifest/releases
 
 | Repo | AOSP path | Contents |
 | --- | --- | --- |
@@ -23,8 +26,8 @@ SetupWraith removed) are preinstalled.
    Android SDK (`platforms;android-37.2`, `build-tools;37.0.0`), OpenJDK 21, ccache, ImageMagick.
 2. `repo init` LineageOS 23.2 (`lineage-23.2`), copy `rpi5.xml` into
    `.repo/local_manifests/breeze_rpi5.xml`, and add `default.xml` from this repo as a local
-   manifest overlay (or sync custom repos into `/mnt/aosp/breeze` and symlink/checkout into
-   the paths in the table above), then `repo sync` + `repo manifest -r`.
+   manifest overlay (`.repo/local_manifests/breeze_github.xml`; it fetches the six Breeze
+   repos from https://github.com/superduperblade), then `repo sync` + `repo manifest -r`.
 3. Restore release keys outside git (`/mnt/aosp/breeze-keys`, symlink `breeze-keys` in the
    AOSP root) — see `RELEASING.md`. For dev builds without keys, AOSP test keys are used.
 4. Run `breeze-manifest/build.sh` (default `BREEZE_BUILD_VARIANT=user`). It stages the

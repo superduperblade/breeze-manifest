@@ -65,12 +65,15 @@ creates `/mnt/aosp/releases/breeze-ota-<fingerprint>.zip` (and `.sha256`) contai
 `releasekey.x509.pem`, and `rpi5-mkimg.sh`; the whole ZIP is additionally whole-file
 signed with AOSP `signapk.jar -w` using releasekey.
 
-Distribution: publish the OTA ZIP, `.sha256` and `releasekey.x509.pem` on the Releases
-page of the project's git repository (GitHub Releases; no hosted repo URL is hardcoded
-here because none has been supplied). Users verify `SHA256SUMS.sig` against
-`releasekey.x509.pem`, check image hashes, and flash via `rpi5-mkimg.sh` (fresh image)
-or write boot/system/vendor to the existing partitions; the Pi 5 boot partition is FAT
-(p1), system p5, vendor p6, metadata p7, userdata p3 on the SD/USB image.
+Distribution: signed OTA bundles and checksums are published on GitHub Releases at
+https://github.com/superduperblade/breeze-manifest/releases (source repos live under
+https://github.com/superduperblade). Because GitHub limits a single release asset to 2 GiB
+and the 3.6 GiB OTA ZIP exceeds that, release assets are split with `split -b 1800M` into
+`breeze-ota-...zip.partaa` / `.partab`; download all parts, verify the `.sha256`, rejoin with
+`cat breeze-ota-*.zip.part* > breeze-ota.zip`, then verify `SHA256SUMS.sig` against
+`releasekey.x509.pem` and flash via `rpi5-mkimg.sh` (fresh image) or write boot/system/vendor
+to the existing partitions; the Pi 5 boot partition is FAT (p1), system p5, vendor p6,
+metadata p7, userdata p3 on the SD/USB image.
 App updates (Wholphin, official Jellyfin TV) are fetched from their own official GitHub
 Releases by the launcher's auto-update engine; a full in-OS A/B OTA installer is not
 implemented on this non-A/B, recovery-less Pi 5 target.

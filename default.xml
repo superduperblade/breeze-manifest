@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Breeze OS project overlay (Phase 4).
-  Local-only repositories at /mnt/aosp/breeze; no hosted forge is assumed yet.
-  Use this as a local manifest overlay on top of the LineageOS 23.2 manifest and
-  breeze_rpi5.xml (RV hardware projects). Paths below are the intended AOSP tree
-  locations for custom projects; device_breeze_rpi5 replaces the RV Pi 5 device tree.
+  Hosted repositories at https://github.com/superduperblade (local mirrors also
+  live under /mnt/aosp/breeze). Use this as a local manifest overlay on top of the
+  LineageOS 23.2 manifest and breeze_rpi5.xml (RV hardware projects). Paths below
+  are the intended AOSP tree locations for custom projects; device_breeze_rpi5
+  replaces the RV Pi 5 device tree.
 -->
 <manifest>
-  <remote name="breeze-local" fetch="file:///mnt/aosp/breeze" />
+  <remote name="breeze" fetch="https://github.com/superduperblade" />
 
-  <project path="device/brcm/rpi5" name="device_breeze_rpi5" remote="breeze-local" revision="breeze" />
-  <project path="packages/apps/BreezeLauncher" name="breeze-launcher" remote="breeze-local" revision="main" />
-  <project path="packages/apps/BreezeSystemUi" name="breeze-system-ui" remote="breeze-local" revision="main" />
-  <project path="packages/apps/BreezeRemoteService" name="breeze-remote-service" remote="breeze-local" revision="main" />
-  <project path="device/breeze/bootanimation" name="breeze-bootanimation" remote="breeze-local" revision="main" />
+  <project path="device/brcm/rpi5" name="device_breeze_rpi5" remote="breeze" revision="breeze" />
+  <project path="packages/apps/BreezeLauncher" name="breeze-launcher" remote="breeze" revision="main" />
+  <project path="packages/apps/BreezeSystemUi" name="breeze-system-ui" remote="breeze" revision="main" />
+  <project path="packages/apps/BreezeRemoteService" name="breeze-remote-service" remote="breeze" revision="main" />
+  <project path="device/breeze/bootanimation" name="breeze-bootanimation" remote="breeze" revision="main" />
 </manifest>
